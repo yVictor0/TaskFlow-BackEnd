@@ -1,5 +1,5 @@
-const criar_error = require('../src/utils/criarErro');
-const traduzir_error_prisma = require('../src/utils/traduzirErrorPrisma');
+const criar_error = require('../utils/criarErro');
+const traduzir_error_prisma = require('../utils/traduzirErrorPrisma');
 
 describe('Exercícios - Tratamento de Erros', () => {
   test('1. criar_error(500, "Erro interno no servidor") tem status 500 e detalhes undefined', () => {

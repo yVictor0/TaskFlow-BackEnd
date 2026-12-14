@@ -1,13 +1,15 @@
-const projetosModel = require('./projetos.model');
+const projetosService = require('./projetos.service');
 
 const projetosController = {
   async listarProjetos(req, res) {
     try {
-      const projetos = await projetosModel.listar();
+      const projetos = await projetosService.listar();
       return res.json(projetos);
     } catch (error) {
       console.error('Erro ao listar projetos:', error);
-      return res.status(500).json({ erro: 'Erro interno no servidor' });
+      return res.status(error.status || 500).json({
+        erro: error.status ? error.message : 'Erro interno no servidor'
+      });
     }
   },
 
@@ -16,13 +18,13 @@ const projetosController = {
       const id = parseInt(req.params.id, 10);
       if (isNaN(id)) return res.status(400).json({ erro: 'ID inválido' });
 
-      const projeto = await projetosModel.buscar(id);
-      if (!projeto) return res.status(404).json({ erro: 'Projeto não encontrado' });
-
+      const projeto = await projetosService.buscarPorId(id);
       return res.json(projeto);
     } catch (error) {
       console.error('Erro ao buscar projeto por ID:', error);
-      return res.status(500).json({ erro: 'Erro interno no servidor' });
+      return res.status(error.status || 500).json({
+        erro: error.status ? error.message : 'Erro interno no servidor'
+      });
     }
   },
 
@@ -31,20 +33,18 @@ const projetosController = {
       const { nome, descricao, usuario_id } = req.body;
       const idUser = usuario_id || req.usuario?.id;
 
-      if (!nome || !idUser) {
-        return res.status(400).json({ erro: 'Nome e ID do usuário são obrigatórios' });
-      }
-
-      const novoProjeto = await projetosModel.adicionar({
+      const novoProjeto = await projetosService.criar({
         nome,
         descricao,
-        usuario_id: Number(idUser)
+        usuario_id: idUser
       });
 
       return res.status(201).json(novoProjeto);
     } catch (error) {
       console.error('Erro ao criar projeto:', error);
-      return res.status(500).json({ erro: 'Erro ao criar projeto' });
+      return res.status(error.status || 500).json({
+        erro: error.status ? error.message : 'Erro ao criar projeto'
+      });
     }
   },
 
@@ -54,20 +54,14 @@ const projetosController = {
       if (isNaN(id)) return res.status(400).json({ erro: 'ID inválido' });
 
       const { nome, descricao } = req.body;
-      const dadosAtualizacao = {};
-
-      if (nome !== undefined) dadosAtualizacao.nome = nome;
-      if (descricao !== undefined) dadosAtualizacao.descricao = descricao;
-
-      const projetoAtualizado = await projetosModel.atualizar(id, dadosAtualizacao);
-      if (!projetoAtualizado) {
-        return res.status(404).json({ erro: 'Projeto não encontrado' });
-      }
+      const projetoAtualizado = await projetosService.atualizar(id, { nome, descricao });
 
       return res.json(projetoAtualizado);
     } catch (error) {
       console.error('Erro ao atualizar projeto:', error);
-      return res.status(500).json({ erro: 'Erro ao atualizar projeto' });
+      return res.status(error.status || 500).json({
+        erro: error.status ? error.message : 'Erro ao atualizar projeto'
+      });
     }
   },
 
@@ -76,15 +70,13 @@ const projetosController = {
       const id = parseInt(req.params.id, 10);
       if (isNaN(id)) return res.status(400).json({ erro: 'ID inválido' });
 
-      const removido = await projetosModel.remover(id);
-      if (!removido) {
-        return res.status(404).json({ erro: 'Projeto não encontrado' });
-      }
-
+      const removido = await projetosService.excluir(id);
       return res.json({ mensagem: 'Projeto removido com sucesso', projeto: removido });
     } catch (error) {
       console.error('Erro ao excluir projeto:', error);
-      return res.status(500).json({ erro: 'Erro ao excluir projeto' });
+      return res.status(error.status || 500).json({
+        erro: error.status ? error.message : 'Erro ao excluir projeto'
+      });
     }
   }
 };

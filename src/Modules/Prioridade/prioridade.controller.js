@@ -1,9 +1,9 @@
-const prioridadeModel = require('./prioridade.model');
+const prioridadeService = require('./prioridade.service');
 
 const PrioridadeController = {
   async ListarPrioridade(req, res) {
     try {
-      const prioridades = await prioridadeModel.listar();
+      const prioridades = await prioridadeService.listar();
       return res.json(prioridades);
     } catch (error) {
       console.error('Erro ao listar prioridades:', error);
