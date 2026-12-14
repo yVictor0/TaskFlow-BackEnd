@@ -1,4 +1,6 @@
-const prisma = require("../database/prisma");
+const prisma = require('../../database/prisma');
+
+const client = prisma.default || prisma;
 
 const incluirNomes = {
   projetos: { select: { nome: true } },
@@ -13,24 +15,25 @@ function formatarTarefa(tarefa) {
 
   return {
     ...resto,
-    projeto: projetos?.nome,
-    usuario: usuarios?.nome,
-    prioridade_nome: prioridades?.descricao,
-    prioridade_cor: prioridades?.cor,
+    projeto: projetos?.nome || null,
+    usuario: usuarios?.nome || null,
+    prioridade_nome: prioridades?.descricao || null,
+    prioridade_cor: prioridades?.cor || null,
   };
 }
 
 const tarefasModel = {
-  listar: async () => {
-    const lista = await prisma.tarefas.findMany({
+  async listar(usuario_id) {
+    const lista = await client.tarefas.findMany({
+      where: usuario_id ? { usuario_id: Number(usuario_id) } : undefined,
       include: incluirNomes,
-      orderBy: { id: "asc" },
+      orderBy: { id: 'asc' },
     });
     return lista.map(formatarTarefa);
   },
 
-  buscar: async (id) => {
-    const tarefa = await prisma.tarefas.findUnique({
+  async buscar(id) {
+    const tarefa = await client.tarefas.findUnique({
       where: { id: Number(id) },
       include: incluirNomes,
     });
@@ -41,14 +44,16 @@ const tarefasModel = {
   async criar(dados) {
     const {
       texto,
-      coluna = "afazer",
+      coluna = 'todo',
       ordem = 0,
       usuario_id,
       prioridade_id = 1,
       projeto_id = null,
+      cidade = null,
+      cep = null,
     } = dados;
 
-    const novaTarefa = await prisma.tarefas.create({
+    const novaTarefa = await client.tarefas.create({
       data: {
         texto,
         coluna,
@@ -56,6 +61,8 @@ const tarefasModel = {
         usuario_id,
         prioridade_id,
         projeto_id,
+        cidade,
+        cep,
       },
       include: incluirNomes,
     });
@@ -71,10 +78,13 @@ const tarefasModel = {
       usuario_id,
       prioridade_id,
       projeto_id,
+      cidade,
+      cep,
+      concluida,
       concluida_em,
     } = dados;
 
-    const tarefaAtualizada = await prisma.tarefas.update({
+    const tarefaAtualizada = await client.tarefas.update({
       where: { id: Number(id) },
       data: {
         ...(texto !== undefined && { texto }),
@@ -83,6 +93,9 @@ const tarefasModel = {
         ...(usuario_id !== undefined && { usuario_id }),
         ...(prioridade_id !== undefined && { prioridade_id }),
         ...(projeto_id !== undefined && { projeto_id }),
+        ...(cidade !== undefined && { cidade }),
+        ...(cep !== undefined && { cep }),
+        ...(concluida !== undefined && { concluida }),
         ...(concluida_em !== undefined && { concluida_em }),
       },
       include: incluirNomes,
@@ -92,7 +105,7 @@ const tarefasModel = {
   },
 
   async deletar(id) {
-    const tarefaDeletada = await prisma.tarefas.delete({
+    const tarefaDeletada = await client.tarefas.delete({
       where: { id: Number(id) },
     });
 

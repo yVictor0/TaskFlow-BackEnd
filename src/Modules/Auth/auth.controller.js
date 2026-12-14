@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
-const usuarioModel = require('../models/usuarios.model');
+const bcrypt = require('bcrypt');
+const usuarioModel = require('../Usuarios/usuarios.model');
 
 const authController = {
   async login(req, res) {
@@ -23,7 +24,11 @@ const authController = {
         return res.status(401).json({ erro: 'Credenciais inválidas.' });
       }
 
-      const senhaValida = senhaBanco === senhaDigitada;
+      // Verifica se a senha no banco é um hash bcrypt (começa com $2a$, $2b$ ou $2y$)
+      const ehHashBcrypt = senhaBanco.startsWith('$2');
+      const senhaValida = ehHashBcrypt
+        ? await bcrypt.compare(senhaDigitada, senhaBanco)
+        : senhaBanco === senhaDigitada;
 
       if (!senhaValida) {
         return res.status(401).json({ erro: 'Credenciais inválidas.' });

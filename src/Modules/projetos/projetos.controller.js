@@ -1,9 +1,9 @@
-const prisma = require('../database/prisma');
+const projetosModel = require('./projetos.model');
 
 const projetosController = {
   async listarProjetos(req, res) {
     try {
-      const projetos = await prisma.projetos.findMany();
+      const projetos = await projetosModel.listar();
       return res.json(projetos);
     } catch (error) {
       console.error('Erro ao listar projetos:', error);
@@ -16,11 +16,12 @@ const projetosController = {
       const id = parseInt(req.params.id, 10);
       if (isNaN(id)) return res.status(400).json({ erro: 'ID inválido' });
 
-      const projeto = await prisma.projetos.findUnique({ where: { id } });
+      const projeto = await projetosModel.buscar(id);
       if (!projeto) return res.status(404).json({ erro: 'Projeto não encontrado' });
 
       return res.json(projeto);
     } catch (error) {
+      console.error('Erro ao buscar projeto por ID:', error);
       return res.status(500).json({ erro: 'Erro interno no servidor' });
     }
   },
@@ -34,17 +35,15 @@ const projetosController = {
         return res.status(400).json({ erro: 'Nome e ID do usuário são obrigatórios' });
       }
 
-      const novoProjeto = await prisma.projetos.create({
-        data: {
-          nome,
-          descricao,
-          usuario_id: Number(idUser)
-        }
+      const novoProjeto = await projetosModel.adicionar({
+        nome,
+        descricao,
+        usuario_id: Number(idUser)
       });
 
       return res.status(201).json(novoProjeto);
     } catch (error) {
-      console.error(error);
+      console.error('Erro ao criar projeto:', error);
       return res.status(500).json({ erro: 'Erro ao criar projeto' });
     }
   },
@@ -55,14 +54,19 @@ const projetosController = {
       if (isNaN(id)) return res.status(400).json({ erro: 'ID inválido' });
 
       const { nome, descricao } = req.body;
+      const dadosAtualizacao = {};
 
-      const projetoAtualizado = await prisma.projetos.update({
-        where: { id },
-        data: { nome, descricao }
-      });
+      if (nome !== undefined) dadosAtualizacao.nome = nome;
+      if (descricao !== undefined) dadosAtualizacao.descricao = descricao;
+
+      const projetoAtualizado = await projetosModel.atualizar(id, dadosAtualizacao);
+      if (!projetoAtualizado) {
+        return res.status(404).json({ erro: 'Projeto não encontrado' });
+      }
 
       return res.json(projetoAtualizado);
     } catch (error) {
+      console.error('Erro ao atualizar projeto:', error);
       return res.status(500).json({ erro: 'Erro ao atualizar projeto' });
     }
   },
@@ -72,9 +76,14 @@ const projetosController = {
       const id = parseInt(req.params.id, 10);
       if (isNaN(id)) return res.status(400).json({ erro: 'ID inválido' });
 
-      const removido = await prisma.projetos.delete({ where: { id } });
+      const removido = await projetosModel.remover(id);
+      if (!removido) {
+        return res.status(404).json({ erro: 'Projeto não encontrado' });
+      }
+
       return res.json({ mensagem: 'Projeto removido com sucesso', projeto: removido });
     } catch (error) {
+      console.error('Erro ao excluir projeto:', error);
       return res.status(500).json({ erro: 'Erro ao excluir projeto' });
     }
   }

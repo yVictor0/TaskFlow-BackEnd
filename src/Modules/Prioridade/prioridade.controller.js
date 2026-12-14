@@ -1,4 +1,4 @@
-const prioridadeModel = require("../models/prioridade.model");
+const prioridadeModel = require('./prioridade.model');
 
 const PrioridadeController = {
   async ListarPrioridade(req, res) {
@@ -6,12 +6,12 @@ const PrioridadeController = {
       const prioridades = await prioridadeModel.listar();
       return res.json(prioridades);
     } catch (error) {
-      console.error("Erro ao listar prioridades:", error);
+      console.error('Erro ao listar prioridades:', error);
       return res
         .status(500)
-        .json({ erro: "Erro interno no servidor ao listar prioridades" });
+        .json({ erro: 'Erro interno no servidor ao listar prioridades' });
     }
-  },
+  }
 };
 
 module.exports = PrioridadeController;

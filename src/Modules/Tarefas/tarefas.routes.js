@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const tarefasController = require('../controllers/tarefas.controller');
+const tarefasController = require('./tarefas.controller');
+
+// Caso você tenha um middleware de autenticação (JWT), descomente a linha abaixo:
+// const authMiddleware = require('../../middlewares/auth.middleware');
+// router.use(authMiddleware);
 
 router.get('/', tarefasController.listar);
 router.post('/', tarefasController.criar);
