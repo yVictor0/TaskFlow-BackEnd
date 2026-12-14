@@ -24,12 +24,21 @@ const app = express();
 
 // Configuração do CORS
 app.use(cors({
-  origin: process.env.CORS_ORIGIN,
+  origin: process.env.CORS_ORIGIN || '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
 app.use(express.json());
+
+// Rota de status (Health Check)
+app.get('/', (req, res) => {
+  res.json({
+    status: 'online',
+    mensagem: 'API TaskFlow rodando na Vercel!',
+    documentacao: '/docs'
+  });
+});
 
 // Documentação
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
