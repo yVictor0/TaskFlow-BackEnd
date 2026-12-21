@@ -14,6 +14,27 @@ const tarefasController = {
     }
   },
 
+  async buscar(req, res) {
+    try {
+      const { id } = req.params;
+      if (!id || isNaN(Number(id))) {
+        return res.status(400).json({ erro: 'ID da tarefa válido é obrigatório.' });
+      }
+
+      const tarefa = await tarefasService.buscar(Number(id));
+      if (!tarefa) {
+        return res.status(404).json({ erro: 'Tarefa não encontrada.' });
+      }
+
+      return res.json(tarefa);
+    } catch (error) {
+      console.error('ERRO AO BUSCAR TAREFA:', error);
+      return res.status(error.status || 500).json({
+        erro: error.status ? error.message : 'Erro ao buscar tarefa.'
+      });
+    }
+  },
+
   async criar(req, res) {
     try {
       const novaTarefa = await tarefasService.criar(req.body, req.usuario?.id);
