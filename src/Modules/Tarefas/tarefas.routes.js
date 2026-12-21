@@ -7,6 +7,7 @@ const tarefasController = require('./tarefas.controller');
 // router.use(authMiddleware);
 
 router.get('/', tarefasController.listar);
+router.get('/:id', tarefasController.buscar); // <--- ADICIONE ESSA LINHA
 router.post('/', tarefasController.criar);
 router.put('/:id', tarefasController.atualizar);
 router.delete('/:id', tarefasController.deletar);
