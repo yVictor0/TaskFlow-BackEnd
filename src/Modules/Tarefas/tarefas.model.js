@@ -49,8 +49,6 @@ const tarefasModel = {
       usuario_id,
       prioridade_id = 1,
       projeto_id = null,
-      cidade = null,
-      cep = null,
     } = dados;
 
     const novaTarefa = await client.tarefas.create({
@@ -61,8 +59,6 @@ const tarefasModel = {
         usuario_id,
         prioridade_id,
         projeto_id,
-        cidade,
-        cep,
       },
       include: incluirNomes,
     });
@@ -78,9 +74,6 @@ const tarefasModel = {
       usuario_id,
       prioridade_id,
       projeto_id,
-      cidade,
-      cep,
-      concluida,
       concluida_em,
     } = dados;
 
@@ -93,9 +86,6 @@ const tarefasModel = {
         ...(usuario_id !== undefined && { usuario_id }),
         ...(prioridade_id !== undefined && { prioridade_id }),
         ...(projeto_id !== undefined && { projeto_id }),
-        ...(cidade !== undefined && { cidade }),
-        ...(cep !== undefined && { cep }),
-        ...(concluida !== undefined && { concluida }),
         ...(concluida_em !== undefined && { concluida_em }),
       },
       include: incluirNomes,
