@@ -11,6 +11,16 @@ const tarefasService = {
     return await tarefasModel.listar(Number(usuario_id));
   },
 
+  async buscar(id) {
+    const tarefa = await tarefasModel.buscar(Number(id));
+    if (!tarefa) {
+      const erro = new Error('Tarefa não encontrada.');
+      erro.status = 404;
+      throw erro;
+    }
+    return tarefa;
+  },
+
   async criar(dados, usuarioAutenticadoId) {
     const {
       texto,
@@ -20,15 +30,14 @@ const tarefasService = {
       usuario_id,
       usuarioId,
       prioridade_id,
+      idprioridade,
       prioridade,
       projeto_id,
-      cidade,
-      cep
     } = dados;
 
     const textoFinal = (texto || titulo)?.trim();
     const novoUsuarioId = usuario_id || usuarioId || usuarioAutenticadoId;
-    const prioridadeFinal = prioridade_id || prioridade || 1;
+    const prioridadeFinal = prioridade_id || idprioridade || prioridade || 1;
 
     if (!textoFinal || !novoUsuarioId) {
       const erro = new Error('Texto e ID do usuário são obrigatórios.');
@@ -43,8 +52,6 @@ const tarefasService = {
       usuario_id: Number(novoUsuarioId),
       prioridade_id: Number(prioridadeFinal),
       projeto_id: projeto_id ? Number(projeto_id) : null,
-      cidade: cidade || null,
-      cep: cep || null
     });
   },
 
@@ -60,10 +67,7 @@ const tarefasService = {
       idprioridade,
       prioridade,
       projeto_id,
-      cidade,
-      cep,
-      concluida,
-      concluida_em
+      concluida_em,
     } = dados;
 
     const textoNormalizado = texto !== undefined ? texto : titulo;
@@ -77,10 +81,7 @@ const tarefasService = {
         ? Number(prioridade_id || idprioridade || prioridade)
         : undefined,
       projeto_id: projeto_id !== undefined ? (projeto_id ? Number(projeto_id) : null) : undefined,
-      cidade,
-      cep,
-      concluida,
-      concluida_em
+      concluida_em,
     };
 
     Object.keys(dadosAtualizados).forEach(
